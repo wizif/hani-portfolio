@@ -15,13 +15,14 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 @keyframes floatSlow {
@@ -49,17 +50,6 @@ body {
   }
 }
 
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 .animate-float-slow {
   animation: floatSlow 5.5s ease-in-out infinite;
 }
@@ -68,17 +58,12 @@ body {
   animation: pulseRing 2.8s cubic-bezier(0.24, 0, 0.38, 1) infinite;
 }
 
-.animate-fade-in-up {
-  animation: fadeInUp 0.7s ease-out both;
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
   .animate-float-slow,
-  .animate-pulse-ring,
-  .animate-fade-in-up {
+  .animate-pulse-ring {
     animation: none !important;
   }
 }
