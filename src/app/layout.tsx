@@ -50,7 +50,10 @@ export default function RootLayout({
       lang="en"
       className={`${inter.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[#f6f8f6] text-slate-900 selection:bg-emerald-900 selection:text-white">
+      <body
+        suppressHydrationWarning
+        className="min-h-full flex flex-col bg-[#f6f8f6] text-slate-900 selection:bg-emerald-900 selection:text-white"
+      >
         <MotionProvider>{children}</MotionProvider>
       </body>
     </html>
