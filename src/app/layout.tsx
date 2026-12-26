@@ -38,6 +38,10 @@ export const metadata: Metadata = {
       "Environmental Sciences postgraduate & ZLD Lab In-Charge specializing in wastewater laboratory analysis, MEE monitoring, audits, and PCB compliance.",
     type: "website",
   },
+  icons: {
+    icon: "/favicon.ico",
+    shortcut: "/favicon.ico",
+  },
 };
 
 export default function RootLayout({
