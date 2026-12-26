@@ -41,7 +41,9 @@ export function HeroSection({ portraitSrc, cvPath }: HeroSectionProps) {
   const [charCount, setCharCount] = useState(typedRoles[0].length);
   const [deleting, setDeleting] = useState(false);
 
-  const cvFileName = cvPath.split("/").pop() || "Hanish-CV.pdf";
+  const cvFileName = cvPath.split("/").pop() || "Hanish CV.pdf";
+  const cvHref = encodeURI(cvPath);
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
 
   // Typing cycler for role subtitle
   useEffect(() => {
@@ -85,19 +87,31 @@ export function HeroSection({ portraitSrc, cvPath }: HeroSectionProps) {
 
     const ctx = gsap.context(() => {
       gsap.from(".hero-letter", {
-        yPercent: 115,
-        skewY: 5,
+        rotateX: -85,
+        y: 34,
+        scale: 0.86,
         opacity: 0,
-        duration: 0.72,
-        stagger: 0.045,
-        ease: "expo.out",
+        transformPerspective: 900,
+        transformOrigin: "50% 80%",
+        duration: 0.8,
+        stagger: 0.06,
+        ease: "back.out(1.5)",
+        clearProps: "transform,opacity",
+      });
+
+      gsap.from(".hero-name-echo", {
+        x: -16,
+        opacity: 0,
+        duration: 0.9,
+        delay: 0.25,
+        ease: "power3.out",
         clearProps: "transform,opacity",
       });
 
       gsap.from(".hero-name-line", {
         scaleX: 0,
-        duration: 0.7,
-        delay: 0.28,
+        duration: 0.75,
+        delay: 0.3,
         ease: "power3.out",
         clearProps: "transform",
       });
@@ -189,28 +203,60 @@ export function HeroSection({ portraitSrc, cvPath }: HeroSectionProps) {
               Hi, I am
             </p>
 
-            {/* Kinetic Masked Rise + Shimmer Name */}
-            <div className="mt-1">
+            {/* 3D Layered Perspective Flip + Wave Hover + Aurora Sweep Name */}
+            <div className="relative mt-1 inline-block">
+              <span
+                aria-hidden="true"
+                className="hero-name-echo name-outline-echo pointer-events-none absolute top-1 left-1 hidden font-display text-5xl font-extrabold tracking-widest uppercase select-none sm:block sm:text-6xl lg:text-[4.5rem]"
+              >
+                {profile.name}
+              </span>
+
               <h1
                 aria-label={profile.name}
-                className="flex flex-wrap items-baseline overflow-hidden pb-1 font-display text-5xl font-extrabold tracking-tight sm:text-6xl lg:text-[4.25rem]"
+                onMouseLeave={() => setHoveredIdx(null)}
+                className="relative z-10 flex flex-wrap items-baseline pb-1 font-display text-5xl font-extrabold tracking-widest uppercase sm:text-6xl lg:text-[4.5rem]"
               >
-                {nameLetters.map((char, idx) => (
-                  <motion.span
-                    key={`${char}-${idx}`}
-                    whileHover={{ y: -4 }}
-                    transition={{ type: "spring", stiffness: 360, damping: 22 }}
-                    style={{ animationDelay: `${-idx * 0.35}s` }}
-                    className="hero-letter animate-name-shimmer inline-block cursor-default select-none"
-                  >
-                    {char}
-                  </motion.span>
-                ))}
+                {nameLetters.map((char, idx) => {
+                  const distance =
+                    hoveredIdx === null ? null : Math.abs(hoveredIdx - idx);
+                  const liftY = distance === 0 ? -9 : distance === 1 ? -4 : 0;
+                  const popScale = distance === 0 ? 1.12 : distance === 1 ? 1.04 : 1;
+
+                  return (
+                    <motion.span
+                      key={`${char}-${idx}`}
+                      onMouseEnter={() => setHoveredIdx(idx)}
+                      animate={{
+                        y: liftY,
+                        scale: popScale,
+                      }}
+                      transition={{ type: "spring", stiffness: 420, damping: 20 }}
+                      style={{
+                        animationDelay: `${-idx * 0.4}s`,
+                        filter:
+                          distance === 0
+                            ? "drop-shadow(0 10px 18px rgba(16,185,129,0.28))"
+                            : "none",
+                      }}
+                      className="hero-letter animate-name-shimmer inline-block cursor-pointer select-none"
+                    >
+                      {char}
+                    </motion.span>
+                  );
+                })}
               </h1>
-              <div
-                aria-hidden="true"
-                className="hero-name-line mt-1 h-[3px] w-24 origin-left rounded-full bg-gradient-to-r from-emerald-800 via-teal-500 to-emerald-400 sm:w-32"
-              />
+
+              <div className="relative mt-1.5 h-[3px] w-28 overflow-hidden rounded-full bg-emerald-950/12 sm:w-36">
+                <div
+                  aria-hidden="true"
+                  className="hero-name-line h-full w-full origin-left rounded-full bg-gradient-to-r from-emerald-800 via-teal-500 to-emerald-400"
+                />
+                <span
+                  aria-hidden="true"
+                  className="animate-scan-dot absolute top-0 left-0 h-full w-6 rounded-full bg-white/80 blur-[1px]"
+                />
+              </div>
             </div>
 
             <p className="hero-stagger mt-1.5 font-display text-lg font-bold text-emerald-800 sm:text-xl lg:text-2xl">
@@ -233,7 +279,7 @@ export function HeroSection({ portraitSrc, cvPath }: HeroSectionProps) {
                 <ArrowRightIcon className="h-4 w-4" />
               </a>
               <a
-                href={cvPath}
+                href={cvHref}
                 download={cvFileName}
                 className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-emerald-950/15 bg-white px-5 py-2.5 text-sm font-semibold text-slate-900 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-700 hover:text-emerald-900 sm:py-3"
               >

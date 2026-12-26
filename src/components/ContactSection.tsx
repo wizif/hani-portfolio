@@ -32,7 +32,9 @@ export function ContactSection({ cvPath }: ContactSectionProps) {
     body: string;
   } | null>(null);
 
-  const cvFileName = cvPath.split("/").pop() || "Hanish-CV.pdf";
+  const cvFileName = cvPath.split("/").pop() || "Hanish CV.pdf";
+  const cvHref = encodeURI(cvPath);
+  const cvDisplayName = cvFileName.replace(/\.pdf$/i, "");
 
   async function handleCopy(text: string, field: "email" | "phone" | "draft") {
     try {
@@ -209,7 +211,7 @@ export function ContactSection({ cvPath }: ContactSectionProps) {
         <motion.a
           whileHover={{ y: -2 }}
           whileTap={{ scale: 0.99 }}
-          href={cvPath}
+          href={cvHref}
           download={cvFileName}
           className="flex cursor-pointer items-center justify-between rounded-2xl bg-emerald-900 p-4 text-white shadow-sm transition-colors hover:bg-emerald-800"
         >
@@ -218,7 +220,7 @@ export function ContactSection({ cvPath }: ContactSectionProps) {
               Resume / CV
             </p>
             <p className="mt-0.5 truncate font-display text-base font-bold">
-              Download {cvFileName}
+              Download {cvDisplayName}
             </p>
           </div>
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15">
