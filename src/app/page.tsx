@@ -50,16 +50,46 @@ function resolvePortraitSrc(): string | null {
   return fallback ? `/images/${fallback}` : null;
 }
 
+function resolveCvPath(): string {
+  const publicDir = path.join(process.cwd(), "public");
+  if (!fs.existsSync(publicDir)) return profile.cvPath;
+
+  const candidates: { url: string; mtimeMs: number }[] = [];
+
+  for (const entry of fs.readdirSync(publicDir, { withFileTypes: true })) {
+    if (entry.isFile() && /\.pdf$/i.test(entry.name)) {
+      const stat = fs.statSync(path.join(publicDir, entry.name));
+      candidates.push({ url: `/${entry.name}`, mtimeMs: stat.mtimeMs });
+    } else if (entry.isDirectory() && /^(cv|resume|docs)$/i.test(entry.name)) {
+      const subDir = path.join(publicDir, entry.name);
+      for (const sub of fs.readdirSync(subDir, { withFileTypes: true })) {
+        if (sub.isFile() && /\.pdf$/i.test(sub.name)) {
+          const stat = fs.statSync(path.join(subDir, sub.name));
+          candidates.push({
+            url: `/${entry.name}/${sub.name}`,
+            mtimeMs: stat.mtimeMs,
+          });
+        }
+      }
+    }
+  }
+
+  if (candidates.length === 0) return profile.cvPath;
+  candidates.sort((a, b) => b.mtimeMs - a.mtimeMs);
+  return candidates[0].url;
+}
+
 export default function Home() {
   const portraitSrc = resolvePortraitSrc();
+  const cvPath = resolveCvPath();
 
   return (
     <div id="top" className="flex min-h-screen flex-col overflow-x-clip">
-      <Navbar />
+      <Navbar cvPath={cvPath} />
 
       <main className="flex-1">
-        {/* Redesigned Editorial Split Hero (Frameless Portrait + Credential Strip) */}
-        <HeroSection portraitSrc={portraitSrc} />
+        {/* Redesigned Editorial Split Hero */}
+        <HeroSection portraitSrc={portraitSrc} cvPath={cvPath} />
 
         {/* About & Quick Recruiter Snapshot */}
         <section id="about" className="scroll-mt-16 py-8 sm:py-12 lg:py-14">
@@ -241,7 +271,7 @@ export default function Home() {
             </BidirectionalReveal>
 
             <BidirectionalReveal delay={0.05}>
-              <ContactSection />
+              <ContactSection cvPath={cvPath} />
             </BidirectionalReveal>
           </div>
         </section>

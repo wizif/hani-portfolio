@@ -6,6 +6,10 @@ import { CloseIcon, DownloadIcon, LeafIcon, MenuIcon } from "./Icons";
 import { ScrollProgressBar } from "./MotionPrimitives";
 import { profile } from "@/data/portfolio";
 
+interface NavbarProps {
+  cvPath?: string;
+}
+
 const navLinks = [
   { id: "about", href: "#about", label: "About" },
   { id: "process", href: "#process", label: "ZLD Flow" },
@@ -15,10 +19,12 @@ const navLinks = [
   { id: "contact", href: "#contact", label: "Contact" },
 ];
 
-export function Navbar() {
+export function Navbar({ cvPath = profile.cvPath }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeId, setActiveId] = useState<string>("about");
+
+  const cvFileName = cvPath.split("/").pop() || "Hanish-CV.pdf";
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -111,8 +117,8 @@ export function Navbar() {
 
         <div className="flex items-center gap-2">
           <a
-            href={profile.cvPath}
-            download="Hanish-CV.pdf"
+            href={cvPath}
+            download={cvFileName}
             className="hidden cursor-pointer items-center gap-2 rounded-full bg-emerald-900 px-4 py-2 text-sm font-semibold text-white shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-800 hover:shadow-md lg:inline-flex"
           >
             <DownloadIcon className="h-4 w-4" />
@@ -165,8 +171,8 @@ export function Navbar() {
                 );
               })}
               <a
-                href={profile.cvPath}
-                download="Hanish-CV.pdf"
+                href={cvPath}
+                download={cvFileName}
                 onClick={() => setMenuOpen(false)}
                 className="mt-1.5 inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-900 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-emerald-800"
               >

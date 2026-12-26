@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRightIcon,
   CheckIcon,
@@ -13,34 +13,97 @@ import {
 } from "./Icons";
 import { profile } from "@/data/portfolio";
 
-export function ContactSection() {
-  const [copiedField, setCopiedField] = useState<"email" | "phone" | null>(null);
+interface ContactSectionProps {
+  cvPath: string;
+}
+
+export function ContactSection({ cvPath }: ContactSectionProps) {
+  const [copiedField, setCopiedField] = useState<"email" | "phone" | "draft" | null>(
+    null
+  );
   const [senderName, setSenderName] = useState("");
   const [senderEmail, setSenderEmail] = useState("");
   const [message, setMessage] = useState("");
-  const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [deliveryResult, setDeliveryResult] = useState<{
+    mode: "delivered" | "compose";
+    subject: string;
+    body: string;
+  } | null>(null);
 
-  async function handleCopy(text: string, field: "email" | "phone") {
+  const cvFileName = cvPath.split("/").pop() || "Hanish-CV.pdf";
+
+  async function handleCopy(text: string, field: "email" | "phone" | "draft") {
     try {
       await navigator.clipboard.writeText(text);
       setCopiedField(field);
-      setTimeout(() => setCopiedField(null), 2200);
+      setTimeout(() => setCopiedField(null), 2400);
     } catch {
       // Clipboard API unavailable in restricted contexts
     }
   }
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const subject = encodeURIComponent(
-      `Portfolio Inquiry from ${senderName.trim() || "Recruiter / Collaborator"}`
-    );
-    const body = encodeURIComponent(
-      `Name: ${senderName.trim()}\nEmail: ${senderEmail.trim()}\n\n${message.trim()}`
-    );
-    window.location.href = `mailto:${profile.email}?subject=${subject}&body=${body}`;
-    setSubmitted(true);
+    setErrorMsg(null);
+    const trimmedName = senderName.trim();
+    const trimmedEmail = senderEmail.trim();
+    const trimmedMessage = message.trim();
+
+    if (!trimmedName || !trimmedEmail || !trimmedMessage) {
+      setErrorMsg("Please fill out your name, email/organization, and message.");
+      return;
+    }
+
+    setSending(true);
+    const subject = `Portfolio Inquiry from ${trimmedName}`;
+    const body = `Name: ${trimmedName}\nEmail / Org: ${trimmedEmail}\n\n${trimmedMessage}`;
+
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: trimmedName,
+          contact: trimmedEmail,
+          message: trimmedMessage,
+        }),
+      });
+      const data = (await res.json()) as {
+        ok: boolean;
+        mode?: "delivered" | "compose";
+        error?: string;
+      };
+
+      if (!res.ok || !data.ok) {
+        setErrorMsg(data.error ?? "Could not prepare your message. Please try again.");
+      } else {
+        setDeliveryResult({
+          mode: data.mode ?? "compose",
+          subject,
+          body,
+        });
+      }
+    } catch {
+      // Offline / static fallback still exposes Gmail + mailto + copy
+      setDeliveryResult({
+        mode: "compose",
+        subject,
+        body,
+      });
+    } finally {
+      setSending(false);
+    }
   }
+
+  const mailtoUrl = deliveryResult
+    ? `mailto:${profile.email}?subject=${encodeURIComponent(deliveryResult.subject)}&body=${encodeURIComponent(deliveryResult.body)}`
+    : profile.emailHref;
+
+  const gmailUrl = deliveryResult
+    ? `https://mail.google.com/mail/?view=cm&to=${encodeURIComponent(profile.email)}&su=${encodeURIComponent(deliveryResult.subject)}&body=${encodeURIComponent(deliveryResult.body)}`
+    : `https://mail.google.com/mail/?view=cm&to=${encodeURIComponent(profile.email)}`;
 
   return (
     <div className="grid gap-6 lg:grid-cols-12 lg:gap-8">
@@ -58,7 +121,7 @@ export function ContactSection() {
                 </p>
                 <a
                   href={profile.emailHref}
-                  className="mt-0.5 block break-all text-sm font-semibold text-slate-900 hover:text-emerald-800"
+                  className="mt-0.5 block cursor-pointer break-all text-sm font-semibold text-slate-900 hover:text-emerald-800"
                 >
                   {profile.email}
                 </a>
@@ -68,7 +131,7 @@ export function ContactSection() {
               type="button"
               onClick={() => handleCopy(profile.email, "email")}
               aria-label="Copy email address"
-              className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900"
+              className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900"
             >
               {copiedField === "email" ? (
                 <>
@@ -97,7 +160,7 @@ export function ContactSection() {
                 </p>
                 <a
                   href={profile.phoneHref}
-                  className="mt-0.5 block text-sm font-semibold text-slate-900 hover:text-emerald-800"
+                  className="mt-0.5 block cursor-pointer text-sm font-semibold text-slate-900 hover:text-emerald-800"
                 >
                   {profile.phone}
                 </a>
@@ -107,7 +170,7 @@ export function ContactSection() {
               type="button"
               onClick={() => handleCopy(profile.phone, "phone")}
               aria-label="Copy phone number"
-              className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900"
+              className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900"
             >
               {copiedField === "phone" ? (
                 <>
@@ -146,16 +209,16 @@ export function ContactSection() {
         <motion.a
           whileHover={{ y: -2 }}
           whileTap={{ scale: 0.99 }}
-          href={profile.cvPath}
-          download="Hanish-CV.pdf"
-          className="flex items-center justify-between rounded-2xl bg-emerald-900 p-4 text-white shadow-sm transition-colors hover:bg-emerald-800 sm:p-5"
+          href={cvPath}
+          download={cvFileName}
+          className="flex cursor-pointer items-center justify-between rounded-2xl bg-emerald-900 p-4 text-white shadow-sm transition-colors hover:bg-emerald-800 sm:p-5"
         >
           <div className="min-w-0">
             <p className="text-[11px] font-semibold tracking-wide text-emerald-200 uppercase">
               Resume / CV
             </p>
-            <p className="mt-0.5 font-display text-base font-bold">
-              Download Full CV (PDF)
+            <p className="mt-0.5 truncate font-display text-base font-bold">
+              Download {cvFileName}
             </p>
           </div>
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15">
@@ -164,7 +227,7 @@ export function ContactSection() {
         </motion.a>
       </div>
 
-      {/* Right: Direct Email Composer */}
+      {/* Right: Reliable Contact Composer */}
       <form
         onSubmit={handleSubmit}
         className="min-w-0 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:rounded-3xl sm:p-7 lg:col-span-7"
@@ -174,7 +237,7 @@ export function ContactSection() {
         </h3>
         <p className="mt-1 text-sm text-slate-600">
           Interested in connecting regarding Environmental Management, ZLD Operations, or
-          Compliance roles? Compose a message below.
+          Compliance roles? Fill in your message below.
         </p>
 
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -233,23 +296,78 @@ export function ContactSection() {
           />
         </div>
 
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+        {errorMsg && (
+          <p className="mt-3 text-xs font-semibold text-red-600">{errorMsg}</p>
+        )}
+
+        <div className="mt-5 flex flex-wrap items-center gap-3">
           <motion.button
             type="submit"
+            disabled={sending}
             whileHover={{ y: -2 }}
             whileTap={{ scale: 0.98 }}
-            className="inline-flex items-center gap-2 rounded-full bg-emerald-900 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-emerald-800 hover:shadow-md"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-emerald-900 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-emerald-800 hover:shadow-md disabled:opacity-60"
           >
-            Open in Email Client
+            {sending ? "Preparing Message..." : "Send Message"}
             <ArrowRightIcon className="h-4 w-4" />
           </motion.button>
-
-          {submitted && (
-            <p className="text-xs font-medium text-emerald-800">
-              Email draft opened for {profile.email}.
-            </p>
-          )}
         </div>
+
+        <AnimatePresence>
+          {deliveryResult && (
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              className="mt-5 rounded-2xl border border-emerald-900/15 bg-[#eef8f3] p-4"
+            >
+              <p className="text-xs font-bold text-emerald-950 sm:text-sm">
+                {deliveryResult.mode === "delivered"
+                  ? `Message delivered to ${profile.email}!`
+                  : `Message ready for ${profile.email} — choose how to send:`}
+              </p>
+
+              <div className="mt-3 flex flex-wrap gap-2">
+                <a
+                  href={gmailUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-emerald-900 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-emerald-800"
+                >
+                  Open in Gmail
+                </a>
+                <a
+                  href={mailtoUrl}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-emerald-900/20 bg-white px-4 py-2 text-xs font-semibold text-emerald-950 transition-colors hover:bg-emerald-50"
+                >
+                  Open Mail App
+                </a>
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleCopy(
+                      `To: ${profile.email}\nSubject: ${deliveryResult.subject}\n\n${deliveryResult.body}`,
+                      "draft"
+                    )
+                  }
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+                >
+                  {copiedField === "draft" ? (
+                    <>
+                      <CheckIcon className="h-3.5 w-3.5 text-emerald-700" />
+                      Draft Copied
+                    </>
+                  ) : (
+                    <>
+                      <CopyIcon className="h-3.5 w-3.5" />
+                      Copy Message
+                    </>
+                  )}
+                </button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </form>
     </div>
   );

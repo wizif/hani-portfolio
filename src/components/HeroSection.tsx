@@ -3,6 +3,7 @@
 import Image from "next/image";
 import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
+import { motion } from "framer-motion";
 import {
   ArrowRightIcon,
   DownloadIcon,
@@ -16,6 +17,7 @@ import { profile } from "@/data/portfolio";
 
 interface HeroSectionProps {
   portraitSrc: string | null;
+  cvPath: string;
 }
 
 const typedRoles = [
@@ -33,11 +35,13 @@ const credentialStrip = [
   { label: "ZLD & MEE Lab", sub: "8+ Effluent Assays" },
 ];
 
-export function HeroSection({ portraitSrc }: HeroSectionProps) {
+export function HeroSection({ portraitSrc, cvPath }: HeroSectionProps) {
   const heroRef = useRef<HTMLElement | null>(null);
   const [roleIndex, setRoleIndex] = useState(0);
   const [charCount, setCharCount] = useState(typedRoles[0].length);
   const [deleting, setDeleting] = useState(false);
+
+  const cvFileName = cvPath.split("/").pop() || "Hanish-CV.pdf";
 
   // Typing cycler for role subtitle
   useEffect(() => {
@@ -69,7 +73,7 @@ export function HeroSection({ portraitSrc }: HeroSectionProps) {
     return () => window.clearTimeout(timer);
   }, [charCount, deleting, roleIndex]);
 
-  // GSAP entrance choreography on mount
+  // GSAP entrance choreography (including kinetic letter-by-letter name animation)
   useEffect(() => {
     const el = heroRef.current;
     if (!el) return;
@@ -80,14 +84,27 @@ export function HeroSection({ portraitSrc }: HeroSectionProps) {
     if (prefersReduced) return;
 
     const ctx = gsap.context(() => {
+      gsap.from(".hero-letter", {
+        y: -38,
+        rotation: -12,
+        scale: 0.8,
+        opacity: 0,
+        duration: 0.72,
+        stagger: 0.065,
+        ease: "back.out(1.7)",
+        clearProps: "transform,opacity",
+      });
+
       gsap.from(".hero-stagger", {
         y: 26,
         opacity: 0,
-        duration: 0.7,
+        duration: 0.65,
         stagger: 0.09,
+        delay: 0.12,
         ease: "power3.out",
         clearProps: "transform,opacity",
       });
+
       gsap.from(".hero-portrait-enter", {
         scale: 1.06,
         opacity: 0,
@@ -101,6 +118,7 @@ export function HeroSection({ portraitSrc }: HeroSectionProps) {
   }, []);
 
   const displayedRole = typedRoles[roleIndex].slice(0, charCount) || "\u00a0";
+  const nameLetters = Array.from(profile.name);
 
   return (
     <section
@@ -108,26 +126,24 @@ export function HeroSection({ portraitSrc }: HeroSectionProps) {
       className="relative overflow-hidden border-b border-emerald-950/10 bg-gradient-to-br from-[#e8f5ed] via-[#f3faf6] to-[#e4f2ea]"
     >
       <div className="relative mx-auto max-w-7xl">
-        <div className="grid min-w-0 lg:min-h-[540px] lg:grid-cols-12">
-          {/* Right / Top Portrait Stage — integrated directly on dark backdrop without a card box */}
-          <div className="hero-portrait-enter hero-diagonal-panel relative order-1 flex min-h-[235px] items-end justify-center overflow-hidden bg-[#0a1c17] sm:min-h-[300px] lg:order-2 lg:col-span-6 lg:min-h-[540px]">
-            {/* Ambient dark-emerald depth gradient */}
+        <div className="grid min-w-0 lg:min-h-[530px] lg:grid-cols-12">
+          {/* Right / Top Portrait Stage — frameless dark backdrop */}
+          <div className="hero-portrait-enter hero-diagonal-panel relative order-1 flex min-h-[235px] items-end justify-center overflow-hidden bg-[#0a1c17] sm:min-h-[300px] lg:order-2 lg:col-span-6 lg:min-h-[530px]">
             <div
               className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_55%_35%,rgba(16,185,129,0.22),transparent_65%)]"
               aria-hidden="true"
             />
 
             {portraitSrc ? (
-              <div className="relative h-[245px] w-full max-w-[320px] sm:h-[310px] sm:max-w-[390px] lg:h-[520px] lg:max-w-[520px]">
+              <div className="relative h-[245px] w-full max-w-[320px] sm:h-[310px] sm:max-w-[390px] lg:h-[510px] lg:max-w-[510px]">
                 <Image
                   src={portraitSrc}
                   alt={`Portrait of ${profile.name} — ${profile.role}`}
                   fill
                   priority
-                  sizes="(max-width: 640px) 320px, (max-width: 1024px) 390px, 520px"
+                  sizes="(max-width: 640px) 320px, (max-width: 1024px) 390px, 510px"
                   className="object-cover object-top"
                 />
-                {/* Soft radial/edge blend into dark background */}
                 <div
                   className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0a1c17] via-transparent to-[#0a1c17]/35"
                   aria-hidden="true"
@@ -142,14 +158,13 @@ export function HeroSection({ portraitSrc }: HeroSectionProps) {
                 />
               </div>
             ) : (
-              <div className="flex h-[240px] w-full items-center justify-center text-emerald-200 lg:h-[520px]">
+              <div className="flex h-[240px] w-full items-center justify-center text-emerald-200 lg:h-[510px]">
                 <span className="font-display text-7xl font-extrabold opacity-80">
                   {profile.name[0]}
                 </span>
               </div>
             )}
 
-            {/* Minimal floating icons around portrait (DesignAGENCY style) */}
             <div className="animate-float-slow pointer-events-none absolute top-5 right-4 flex items-center gap-2 rounded-2xl border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-emerald-100 backdrop-blur-md sm:top-8 sm:right-8">
               <DropletIcon className="h-3.5 w-3.5 text-emerald-300" />
               <span>ZLD Lab In-Charge</span>
@@ -162,13 +177,26 @@ export function HeroSection({ portraitSrc }: HeroSectionProps) {
           </div>
 
           {/* Left Hero Copy Column */}
-          <div className="order-2 flex min-w-0 flex-col justify-center px-4 py-6 sm:px-8 sm:py-10 lg:order-1 lg:col-span-6 lg:py-14 lg:pl-12 lg:pr-6">
+          <div className="order-2 flex min-w-0 flex-col justify-center px-4 py-6 sm:px-8 sm:py-10 lg:order-1 lg:col-span-6 lg:py-12 lg:pl-12 lg:pr-6">
             <p className="hero-stagger text-sm font-semibold tracking-wide text-emerald-800 sm:text-base">
               Hi, I am
             </p>
 
-            <h1 className="hero-stagger mt-1 font-display text-4xl font-extrabold tracking-tight text-slate-950 sm:text-5xl lg:text-6xl">
-              {profile.name}
+            {/* Kinetic Animated Name */}
+            <h1
+              aria-label={profile.name}
+              className="mt-1 flex flex-wrap items-baseline font-display text-5xl font-extrabold tracking-tight sm:text-6xl lg:text-[4.25rem]"
+            >
+              {nameLetters.map((char, idx) => (
+                <motion.span
+                  key={`${char}-${idx}`}
+                  whileHover={{ y: -7, scale: 1.08, rotate: idx % 2 === 0 ? -5 : 5 }}
+                  transition={{ type: "spring", stiffness: 400, damping: 16 }}
+                  className="hero-letter inline-block cursor-default bg-gradient-to-br from-slate-950 via-emerald-900 to-teal-700 bg-clip-text text-transparent select-none"
+                >
+                  {char}
+                </motion.span>
+              ))}
             </h1>
 
             <p className="hero-stagger mt-1.5 font-display text-lg font-bold text-emerald-800 sm:text-xl lg:text-2xl">
@@ -191,8 +219,8 @@ export function HeroSection({ portraitSrc }: HeroSectionProps) {
                 <ArrowRightIcon className="h-4 w-4" />
               </a>
               <a
-                href={profile.cvPath}
-                download="Hanish-CV.pdf"
+                href={cvPath}
+                download={cvFileName}
                 className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-emerald-950/15 bg-white px-5 py-2.5 text-sm font-semibold text-slate-900 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-700 hover:text-emerald-900 sm:py-3"
               >
                 <DownloadIcon className="h-4 w-4 text-emerald-800" />
@@ -200,7 +228,6 @@ export function HeroSection({ portraitSrc }: HeroSectionProps) {
               </a>
             </div>
 
-            {/* Minimal Quick Icon Tiles (Tomasz Gajda style) */}
             <div className="hero-stagger mt-5 flex flex-wrap items-center gap-2.5">
               <a
                 href={profile.emailHref}
@@ -230,7 +257,7 @@ export function HeroSection({ portraitSrc }: HeroSectionProps) {
         </div>
       </div>
 
-      {/* Bottom Credential Strip (DesignAGENCY partner-strip inspired) */}
+      {/* Bottom Credential Strip */}
       <div className="border-t border-emerald-950/10 bg-white/95 backdrop-blur-sm">
         <div className="mx-auto grid max-w-6xl grid-cols-2 gap-3 px-4 py-3.5 sm:grid-cols-3 sm:px-6 lg:grid-cols-5 lg:px-8">
           {credentialStrip.map((item) => (
