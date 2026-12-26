@@ -1,9 +1,24 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { MotionConfig, motion, useScroll, useSpring } from "framer-motion";
 
+let gsapRegistered = false;
+
+function ensureGsap() {
+  if (!gsapRegistered && typeof window !== "undefined") {
+    gsap.registerPlugin(ScrollTrigger);
+    gsapRegistered = true;
+  }
+}
+
 export function MotionProvider({ children }: { children: React.ReactNode }) {
+  useEffect(() => {
+    ensureGsap();
+  }, []);
+
   return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
 }
 
@@ -18,7 +33,7 @@ export function ScrollProgressBar() {
   return (
     <motion.div
       style={{ scaleX }}
-      className="h-[2.5px] w-full origin-left bg-gradient-to-r from-emerald-700 via-teal-500 to-emerald-400"
+      className="h-[2.5px] w-full origin-left bg-gradient-to-r from-emerald-600 via-teal-400 to-emerald-300"
       aria-hidden="true"
     />
   );
@@ -35,13 +50,9 @@ export function BidirectionalReveal({
   children,
   className = "",
   delay = 0,
-  yOffset = 18,
+  yOffset = 40,
 }: BidirectionalRevealProps) {
   const ref = useRef<HTMLDivElement | null>(null);
-  const [revealState, setRevealState] = useState<{
-    visible: boolean;
-    hiddenY: number;
-  }>({ visible: true, hiddenY: yOffset });
 
   useEffect(() => {
     const el = ref.current;
@@ -50,51 +61,88 @@ export function BidirectionalReveal({
     const prefersReduced =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
     if (prefersReduced) return;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setRevealState((prev) =>
-              prev.visible ? prev : { visible: true, hiddenY: prev.hiddenY }
-            );
-          } else {
-            // Elements above viewport rest at -yOffset (glide down when scrolling up);
-            // elements below viewport rest at +yOffset (glide up when scrolling down).
-            const nextHiddenY =
-              entry.boundingClientRect.top < 0 ? -yOffset : yOffset;
-            setRevealState({ visible: false, hiddenY: nextHiddenY });
-          }
-        }
-      },
-      { threshold: 0.02, rootMargin: "0px 0px -16px 0px" }
-    );
+    ensureGsap();
 
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [yOffset]);
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        el,
+        {
+          autoAlpha: 0,
+          y: yOffset,
+          scale: 0.96,
+        },
+        {
+          autoAlpha: 1,
+          y: 0,
+          scale: 1,
+          duration: 0.65,
+          delay,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: el,
+            start: "top 92%",
+            end: "bottom 36px",
+            toggleActions: "play reverse play reverse",
+          },
+        }
+      );
+    }, ref);
+
+    return () => ctx.revert();
+  }, [delay, yOffset]);
 
   return (
-    <motion.div
-      ref={ref}
-      initial={false}
-      animate={
-        revealState.visible
-          ? { opacity: 1, y: 0, scale: 1 }
-          : { opacity: 0, y: revealState.hiddenY, scale: 0.985 }
-      }
-      transition={{
-        type: "spring",
-        stiffness: 240,
-        damping: 26,
-        mass: 0.8,
-        delay: revealState.visible ? delay : 0,
-      }}
-      className={`min-w-0 ${className}`}
+    <div ref={ref} className={`min-w-0 ${className}`}>
+      {children}
+    </div>
+  );
+}
+
+interface SpotlightCardProps {
+  children: React.ReactNode;
+  className?: string;
+  enableTilt?: boolean;
+}
+
+export function SpotlightCard({
+  children,
+  className = "",
+  enableTilt = true,
+}: SpotlightCardProps) {
+  const cardRef = useRef<HTMLDivElement | null>(null);
+
+  function handlePointerMove(e: React.PointerEvent<HTMLDivElement>) {
+    const el = cardRef.current;
+    if (!el || e.pointerType !== "mouse") return;
+    const rect = el.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    el.style.setProperty("--spot-x", `${x}px`);
+    el.style.setProperty("--spot-y", `${y}px`);
+
+    if (enableTilt) {
+      const rotY = ((x / rect.width) - 0.5) * 6;
+      const rotX = (0.5 - (y / rect.height)) * 6;
+      el.style.transform = `perspective(900px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) translateY(-3px)`;
+    }
+  }
+
+  function handlePointerLeave() {
+    const el = cardRef.current;
+    if (!el) return;
+    el.style.transform = "";
+  }
+
+  return (
+    <div
+      ref={cardRef}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      className={`spotlight-card min-w-0 ${className}`}
     >
       {children}
-    </motion.div>
+    </div>
   );
 }

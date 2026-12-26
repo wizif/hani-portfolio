@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f6f8f6;
+  --background: #f4f7f5;
   --foreground: #0f172a;
 }
 
@@ -13,16 +13,59 @@
   --font-mono: var(--font-jetbrains-mono);
 }
 
-html {
-  scroll-behavior: smooth;
-  overflow-x: clip;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+    overflow-x: clip;
+  }
+
+  button,
+  [role="button"],
+  [role="tab"],
+  a,
+  summary,
+  label[for] {
+    cursor: pointer;
+  }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  overflow-x: clip;
+/* Diagonal hero right panel on desktop (inspired by crisp editorial split layouts) */
+@media (min-width: 1024px) {
+  .hero-diagonal-panel {
+    clip-path: polygon(11% 0, 100% 0, 100% 100%, 0% 100%);
+  }
+}
+
+/* Interactive cursor spotlight card */
+.spotlight-card {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.22s ease-out, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  background: radial-gradient(
+    260px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(16, 185, 129, 0.14),
+    transparent 70%
+  );
+}
+
+.spotlight-card:hover::before {
+  opacity: 1;
 }
 
 @keyframes floatSlow {
@@ -31,31 +74,76 @@ body {
     transform: translateY(0px);
   }
   50% {
-    transform: translateY(-6px);
+    transform: translateY(-7px);
   }
 }
 
 @keyframes pulseRing {
   0% {
-    transform: scale(0.98);
-    opacity: 0.7;
+    transform: scale(0.96);
+    opacity: 0.75;
   }
-  70% {
-    transform: scale(1.12);
+  75% {
+    transform: scale(1.16);
     opacity: 0;
   }
   100% {
-    transform: scale(1.12);
+    transform: scale(1.16);
+    opacity: 0;
+  }
+}
+
+@keyframes liquidSpin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes pipeFlow {
+  to {
+    background-position: 24px 0;
+  }
+}
+
+@keyframes marqueeScroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes blinkCaret {
+  50% {
     opacity: 0;
   }
 }
 
 .animate-float-slow {
-  animation: floatSlow 5.5s ease-in-out infinite;
+  animation: floatSlow 5s ease-in-out infinite;
 }
 
 .animate-pulse-ring {
-  animation: pulseRing 2.8s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+  animation: pulseRing 2.6s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+}
+
+.animate-liquid-spin {
+  animation: liquidSpin 5.5s linear infinite;
+}
+
+.animate-pipe-flow {
+  background-size: 24px 100%;
+  animation: pipeFlow 0.7s linear infinite;
+}
+
+.animate-marquee {
+  animation: marqueeScroll 28s linear infinite;
+}
+
+.animate-marquee-reverse {
+  animation: marqueeScroll 32s linear infinite reverse;
+}
+
+.animate-caret {
+  animation: blinkCaret 0.85s steps(2) infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -63,7 +151,12 @@ body {
     scroll-behavior: auto;
   }
   .animate-float-slow,
-  .animate-pulse-ring {
+  .animate-pulse-ring,
+  .animate-liquid-spin,
+  .animate-pipe-flow,
+  .animate-marquee,
+  .animate-marquee-reverse,
+  .animate-caret {
     animation: none !important;
   }
 }
