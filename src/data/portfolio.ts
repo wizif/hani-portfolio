@@ -48,7 +48,7 @@ export const profile = {
   phoneHref: "tel:+917876098454",
   email: "hanishsingh030@gmail.com",
   emailHref: "mailto:hanishsingh030@gmail.com",
-  cvPath: "/Hanish-CV.pdf",
+  cvPath: "/Hanish_Updated_CV-1.pdf",
   summary:
     "Environmental Sciences postgraduate with industrial experience in environmental management, Zero Liquid Discharge (ZLD), wastewater treatment, and Multiple Effect Evaporator (MEE) operations. Currently serving as an Environmental Associate and ZLD Lab In-Charge, leading wastewater laboratory analysis, environmental & water audits, Pollution Control Board (PCB) compliance reporting, hazardous waste documentation, and site PPE & Work Permit System adherence.",
   heroStats: [

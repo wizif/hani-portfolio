@@ -85,14 +85,21 @@ export function HeroSection({ portraitSrc, cvPath }: HeroSectionProps) {
 
     const ctx = gsap.context(() => {
       gsap.from(".hero-letter", {
-        y: -38,
-        rotation: -12,
-        scale: 0.8,
+        yPercent: 115,
+        skewY: 5,
         opacity: 0,
         duration: 0.72,
-        stagger: 0.065,
-        ease: "back.out(1.7)",
+        stagger: 0.045,
+        ease: "expo.out",
         clearProps: "transform,opacity",
+      });
+
+      gsap.from(".hero-name-line", {
+        scaleX: 0,
+        duration: 0.7,
+        delay: 0.28,
+        ease: "power3.out",
+        clearProps: "transform",
       });
 
       gsap.from(".hero-stagger", {
@@ -182,22 +189,29 @@ export function HeroSection({ portraitSrc, cvPath }: HeroSectionProps) {
               Hi, I am
             </p>
 
-            {/* Kinetic Animated Name */}
-            <h1
-              aria-label={profile.name}
-              className="mt-1 flex flex-wrap items-baseline font-display text-5xl font-extrabold tracking-tight sm:text-6xl lg:text-[4.25rem]"
-            >
-              {nameLetters.map((char, idx) => (
-                <motion.span
-                  key={`${char}-${idx}`}
-                  whileHover={{ y: -7, scale: 1.08, rotate: idx % 2 === 0 ? -5 : 5 }}
-                  transition={{ type: "spring", stiffness: 400, damping: 16 }}
-                  className="hero-letter inline-block cursor-default bg-gradient-to-br from-slate-950 via-emerald-900 to-teal-700 bg-clip-text text-transparent select-none"
-                >
-                  {char}
-                </motion.span>
-              ))}
-            </h1>
+            {/* Kinetic Masked Rise + Shimmer Name */}
+            <div className="mt-1">
+              <h1
+                aria-label={profile.name}
+                className="flex flex-wrap items-baseline overflow-hidden pb-1 font-display text-5xl font-extrabold tracking-tight sm:text-6xl lg:text-[4.25rem]"
+              >
+                {nameLetters.map((char, idx) => (
+                  <motion.span
+                    key={`${char}-${idx}`}
+                    whileHover={{ y: -4 }}
+                    transition={{ type: "spring", stiffness: 360, damping: 22 }}
+                    style={{ animationDelay: `${-idx * 0.35}s` }}
+                    className="hero-letter animate-name-shimmer inline-block cursor-default select-none"
+                  >
+                    {char}
+                  </motion.span>
+                ))}
+              </h1>
+              <div
+                aria-hidden="true"
+                className="hero-name-line mt-1 h-[3px] w-24 origin-left rounded-full bg-gradient-to-r from-emerald-800 via-teal-500 to-emerald-400 sm:w-32"
+              />
+            </div>
 
             <p className="hero-stagger mt-1.5 font-display text-lg font-bold text-emerald-800 sm:text-xl lg:text-2xl">
               <span>{displayedRole}</span>
