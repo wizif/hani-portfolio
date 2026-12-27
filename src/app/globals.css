@@ -196,6 +196,33 @@
   animation: scanDot 3.2s ease-in-out infinite;
 }
 
+@keyframes loaderBar {
+  from {
+    transform: scaleX(0.08);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes loaderSpin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+.animate-loader-bar {
+  animation: loaderBar 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-loader-spin {
+  animation: loaderSpin 1.1s linear infinite;
+}
+
+.animate-loader-spin-reverse {
+  animation: loaderSpin 2.4s linear infinite reverse;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -208,7 +235,10 @@
   .animate-marquee-reverse,
   .animate-caret,
   .animate-name-shimmer,
-  .animate-scan-dot {
+  .animate-scan-dot,
+  .animate-loader-bar,
+  .animate-loader-spin,
+  .animate-loader-spin-reverse {
     animation: none !important;
   }
 }
