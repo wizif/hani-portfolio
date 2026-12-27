@@ -196,41 +196,14 @@
   animation: scanDot 3.2s ease-in-out infinite;
 }
 
-@keyframes loaderFill {
-  0% {
-    top: 92%;
-    transform: rotate(0deg);
-  }
-  100% {
-    top: 12%;
-    transform: rotate(360deg);
+@keyframes loaderOrbit {
+  to {
+    transform: rotate(1turn);
   }
 }
 
-@keyframes bubbleRise {
-  0% {
-    transform: translateY(0) scale(0.8);
-    opacity: 0;
-  }
-  30% {
-    opacity: 0.85;
-  }
-  100% {
-    transform: translateY(-76px) scale(1.1);
-    opacity: 0;
-  }
-}
-
-.animate-loader-fill {
-  animation: loaderFill 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-.animate-loader-fill-slow {
-  animation: loaderFill 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-.animate-bubble-rise {
-  animation: bubbleRise 1.1s ease-in infinite;
+.animate-loader-orbit {
+  animation: loaderOrbit 10s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -246,9 +219,7 @@
   .animate-caret,
   .animate-name-shimmer,
   .animate-scan-dot,
-  .animate-loader-fill,
-  .animate-loader-fill-slow,
-  .animate-bubble-rise {
+  .animate-loader-orbit {
     animation: none !important;
   }
 }

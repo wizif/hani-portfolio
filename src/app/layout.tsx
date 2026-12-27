@@ -1,8 +1,42 @@
+import fs from "node:fs";
+import path from "node:path";
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { MotionProvider } from "@/components/MotionPrimitives";
 import { PageLoader } from "@/components/PageLoader";
 import "./globals.css";
+
+function getPortraitForLoader(): string | null {
+  const imagesDir = path.join(process.cwd(), "public", "images");
+  if (!fs.existsSync(imagesDir)) return null;
+
+  const preferred = [
+    "hanish.jpg",
+    "hanish.jpeg",
+    "hanish.png",
+    "hanish.webp",
+    "profile.jpg",
+    "profile.jpeg",
+    "profile.png",
+    "profile.webp",
+    "portrait.jpg",
+    "portrait.jpeg",
+    "portrait.png",
+    "portrait.webp",
+  ];
+
+  for (const filename of preferred) {
+    if (fs.existsSync(path.join(imagesDir, filename))) {
+      return `/images/${filename}`;
+    }
+  }
+
+  const fallback = fs
+    .readdirSync(imagesDir)
+    .find((file) => /\.(jpe?g|png|webp|avif)$/i.test(file));
+
+  return fallback ? `/images/${fallback}` : null;
+}
 
 const inter = Inter({
   variable: "--font-inter",
@@ -50,6 +84,8 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const portraitSrc = getPortraitForLoader();
+
   return (
     <html
       lang="en"
@@ -59,7 +95,7 @@ export default function RootLayout({
         suppressHydrationWarning
         className="min-h-full flex flex-col bg-[#f6f8f6] text-slate-900 selection:bg-emerald-900 selection:text-white"
       >
-        <PageLoader />
+        <PageLoader portraitSrc={portraitSrc} />
         <MotionProvider>{children}</MotionProvider>
       </body>
     </html>
