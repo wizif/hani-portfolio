@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { MotionProvider } from "@/components/MotionPrimitives";
+import { PageLoader } from "@/components/PageLoader";
 import "./globals.css";
 
 const inter = Inter({
@@ -39,8 +40,8 @@ export const metadata: Metadata = {
     type: "website",
   },
   icons: {
-    icon: "/favicon.ico",
-    shortcut: "/favicon.ico",
+    icon: "/favicon.ico?v=2",
+    shortcut: "/favicon.ico?v=2",
   },
 };
 
@@ -58,6 +59,7 @@ export default function RootLayout({
         suppressHydrationWarning
         className="min-h-full flex flex-col bg-[#f6f8f6] text-slate-900 selection:bg-emerald-900 selection:text-white"
       >
+        <PageLoader />
         <MotionProvider>{children}</MotionProvider>
       </body>
     </html>
